@@ -415,6 +415,17 @@ class SleepAccessibilityService : AccessibilityService() {
             return false
         }
 
+        // 0b. GAMEPAD SHORT-CIRCUIT:
+        // Never intercept buttons from gamepads/joysticks (e.g. GameSir X sends keyCode=99 / scanCode=307,
+        // which collides with NETFLIX_KEYCODES). Linux BTN_GAMEPAD range is 304..318.
+        val source = event.source
+        val isGamepad = (source and android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD ||
+                (source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK ||
+                scanCode in 304..318
+        if (isGamepad) {
+            return false
+        }
+
         // 1. Key Learning / Assignation Mode (from SetupActivity)
         if (isListeningForKeyAssignation) {
             if (action == KeyEvent.ACTION_DOWN) {
